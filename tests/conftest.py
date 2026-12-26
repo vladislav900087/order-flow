@@ -29,7 +29,7 @@ async def db_engine():
 
 @pytest.fixture(scope="function")
 async def db_session(db_engine) -> AsyncGenerator[AsyncSession]:
-    async with AsyncSession(bind=db_engine) as session:
+    async with AsyncSession(bind=db_engine, expire_on_commit=False) as session:
         yield session
 
 @pytest.fixture(scope="function")

@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.services.authentication import get_me, InvalidTokenError
 from app.models.user import User
+from app.services.orders import OrderService
 
 bearer = OAuth2PasswordBearer(
     tokenUrl='/auth/login'
@@ -29,3 +30,9 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc)
         ) from exc
+
+
+def get_order_service(
+        db: AsyncSession = Depends(get_db)
+) -> OrderService:
+    return OrderService(db=db)

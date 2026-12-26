@@ -21,10 +21,12 @@ class OrderService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create_order(self, user_id: uuid.UUID, product_id: uuid.UUID, quantity: int) -> Order:
+    async def create_order(self, user_id: uuid.UUID, product_id: str, quantity: int) -> Order:
 
         if quantity <= 0:
             raise InvalidInputException('Quantity must be greater than 0')
+
+        product_id = uuid.UUID(product_id)
 
 
 
@@ -36,7 +38,7 @@ class OrderService:
         if product is None:
             raise NotFoundException('Product not found')
 
-        if product.quantity < 0:
+        if product.quantity <= 0:
             raise InsufficientProductsException('This product is out of stock')
 
         if product.quantity < quantity:
