@@ -1,0 +1,49 @@
+import pytest
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession
+from collections.abc import AsyncGenerator
+from settings import settings
+from app.database import Base
+from httpx import AsyncClient, ASGITransport
+from app.main import app
+from app.database import get_db
+
+
+
+
+@pytest.fixture
+async def db_engine():
+
+    assert "app_tests" in settings.test_database_url
+
+    engine = create_async_engine(settings.test_database_url)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    yield engine
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+
+    await engine.dispose()
+
+@pytest.fixture(scope="function")
+async def db_session(db_engine) -> AsyncGenerator[AsyncSession]:
+    async with AsyncSession(bind=db_engine) as session:
+        yield session
+
+@pytest.fixture(scope="function")
+async def client(db_session):
+    async def override_get_db():
+        yield db_session
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        try:
+            app.dependency_overrides[get_db] = override_get_db
+            yield client
+        finally:
+            app.dependency_overrides.clear()
+
+
+
+
+

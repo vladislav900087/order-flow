@@ -1,0 +1,31 @@
+from fastapi.security import OAuth2PasswordBearer
+from fastapi import Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.database import get_db
+from app.services.authentication import get_me, InvalidTokenError
+from app.models.user import User
+
+bearer = OAuth2PasswordBearer(
+    tokenUrl='/auth/login'
+)
+
+
+
+async def get_current_user(
+        token: str = Depends(bearer),
+        db: AsyncSession = Depends(get_db)
+) -> User:
+
+    try:
+        user = await get_me(
+            token=token,
+            db=db
+        )
+
+        return user
+
+    except (InvalidTokenError, ValueError, TypeError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc)
+        ) from exc

@@ -4,9 +4,13 @@ amqp==5.4.2
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+asyncpg==0.32.0
 billiard==4.3.2
 celery==5.7.0
 certifi==2026.11.20
+cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 click-didyoumean==0.3.1
@@ -47,11 +51,14 @@ packaging==26.3
 pluggy==1.7.0
 prompt_toolkit==3.0.53
 protobuf==7.37.1
+pwdlib==0.4.2
+pycparser==3.12
 pydantic==2.14.4
 pydantic-extra-types==2.11.1
 pydantic-settings==2.16.4
 pydantic_core==2.50.5
 Pygments==2.21.0
+PyJWT==2.15.1
 pytest==9.2.0
 pytest-asyncio==1.5.0
 python-dateutil==2.9.0.post0
@@ -74,6 +81,7 @@ typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzlocal==5.4.5
 urllib3==2.8.1
+uv==0.14.0
 uvicorn==0.58.0
 uvloop==0.24.0
 vine==5.1.0
