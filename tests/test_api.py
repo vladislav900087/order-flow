@@ -283,6 +283,28 @@ async def test_unauthorized_api_request(client):
 
     assert get_response.status_code == 401
 
+async def test_list_products(client, db_session):
+
+    for i in range(1, 21):
+        product = Product(
+            name=f'Test Product #{i}',
+            price=1000 * i,
+            quantity=5 + i
+        )
+
+        db_session.add(product)
+
+    await db_session.commit()
+
+    response = await client.get('/products', params={'page': 1, 'limit': 10})
+
+    assert response.status_code == 200
+
+    assert len(response.json()['items']) == 10
+    assert response.json()['limit'] == 10
+    assert response.json()['total'] == 20
+    assert response.json()['offset'] == 0
+
 
 
 
