@@ -22,4 +22,12 @@ class ProductListResult(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class TopSellingProduct(BaseModel):
+    id: uuid.UUID
+    name: str
+    units_sold: int
+    revenue: Decimal
+
+    model_config = ConfigDict(from_attributes=True)
+
 

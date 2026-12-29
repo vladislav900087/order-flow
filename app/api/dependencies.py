@@ -6,6 +6,7 @@ from app.services.authentication import get_me, InvalidTokenError
 from app.models.user import User
 from app.services.orders import OrderService
 from app.services.products import ProductService
+from app.services.reports import ReportService
 
 bearer = OAuth2PasswordBearer(
     tokenUrl='/auth/login'
@@ -42,3 +43,8 @@ def get_product_service(
         db: AsyncSession = Depends(get_db)
 ) -> ProductService:
     return ProductService(db=db)
+
+def get_report_service(
+        db: AsyncSession = Depends(get_db)
+) -> ReportService:
+    return ReportService(db=db)

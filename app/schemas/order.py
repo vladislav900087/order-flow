@@ -22,3 +22,13 @@ class OrderRead(BaseModel):
 class OrderCreate(BaseModel):
     product_id: str
     quantity: int = Field(gt=0)
+
+class OrderRevenue(BaseModel):
+    revenue: Decimal
+
+    model_config = ConfigDict(from_attributes=True)
+
+class OrderQuantity(BaseModel):
+    quantity: int
+
+    model_config = ConfigDict(from_attributes=True)
