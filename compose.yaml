@@ -1,5 +1,6 @@
 services:
   api:
+    image: order-flow-api:local
     build:
       context: .
       dockerfile: Dockerfile
@@ -23,8 +24,6 @@ services:
       POSTGRES_USER: order_flow
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: app_db
-    env_file:
-      - .env
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -40,19 +39,31 @@ services:
       POSTGRES_USER: order_flow
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: app_tests
-    env_file:
-      - .env
     ports:
       - "127.0.0.1:5433:5432"
+    profiles: ["test"]
+    tmpfs: ["/var/lib/postgresql"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U order_flow -d app_tests"]
       interval: 5s
       timeout: 5s
       retries: 5
+  tests:
+    image: order-flow-api:local
+    pull_policy: never
+    profiles: ["test"]
+    command: ["pytest", "-v"]
+    env_file:
+      - .env
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://order_flow:${POSTGRES_PASSWORD}@test_db:5432/app_tests
     depends_on:
-      api:
+      test_db:
         condition: service_healthy
 
 
+
+
+
 volumes:
-  postgres_data: null
+  postgres_data:
