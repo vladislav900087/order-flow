@@ -1,7 +1,10 @@
 from app.models.user import User
 from app.models.product import Product
+from app.models.order import Order, OrderStatus
 from app.services.authentication import hash_password
 import uuid
+
+
 
 
 async def test_get_health(client):
@@ -304,6 +307,171 @@ async def test_list_products(client, db_session):
     assert response.json()['limit'] == 10
     assert response.json()['total'] == 20
     assert response.json()['offset'] == 0
+
+async def test_get_total_revenue(client, db_session):
+
+
+    user = User(
+        email='test_user@example.com',
+        hashed_password=hash_password('password123')
+    )
+
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+
+    product_one = Product(
+        name='Test Product #1',
+        price=1000,
+        quantity=5
+    )
+
+    product_two = Product(
+        name='Test Product #2',
+        price=2000,
+        quantity=10
+    )
+
+    db_session.add_all([product_one, product_two])
+
+    await db_session.commit()
+
+    await db_session.refresh(product_one)
+    await db_session.refresh(product_two)
+
+    order_one = Order(
+        product_id=product_one.id,
+        user_id=user.id,
+        quantity=3,
+        total_price=3000,
+        status=OrderStatus.PAID
+    )
+
+    order_two = Order(
+        product_id=product_two.id,
+        user_id=user.id,
+        quantity=5,
+        total_price=10000,
+        status=OrderStatus.PAID
+    )
+
+    db_session.add_all([order_one, order_two])
+    await db_session.commit()
+
+    await db_session.refresh(order_one)
+    await db_session.refresh(order_two)
+
+    response = await client.get('/reports/revenue')
+
+    assert response.status_code == 200
+
+    assert response.json()['revenue'] == '13000.00'
+
+
+async def test_get_order_quantity(client, db_session):
+
+    user = User(
+        email='test_user@example.com',
+        hashed_password=hash_password('password123')
+    )
+
+    db_session.add(user)
+
+    await db_session.commit()
+    await db_session.refresh(user)
+
+    product = Product(
+        name='Test Product',
+        price=1000,
+        quantity=20
+    )
+
+    db_session.add(product)
+
+    await db_session.commit()
+    await db_session.refresh(product)
+
+    for i in range(1, 11):
+
+        order = Order(
+            user_id=user.id,
+            product_id=product.id,
+            quantity=i,
+            status=OrderStatus.PAID
+        )
+
+        db_session.add(order)
+
+    await db_session.commit()
+
+    response = await client.get('/reports/quantity')
+
+    assert response.status_code == 200
+    assert response.json()['quantity'] == 10
+
+
+async def test_list_top_selling_products(client, db_session):
+
+    user = User(
+        email='test_user@example.com',
+        hashed_password=hash_password('password123')
+    )
+
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+
+    product_one = Product(
+        name='Test Product #1',
+        price=10000,
+        quantity=5
+    )
+
+    product_two = Product(
+        name='Test Product #2',
+        price=1000,
+        quantity=3
+    )
+
+    db_session.add_all([product_one, product_two])
+    await db_session.commit()
+
+    await db_session.refresh(product_one)
+    await db_session.refresh(product_two)
+
+    order_one = Order(
+        product_id=product_one.id,
+        user_id=user.id,
+        quantity=4,
+        total_price=40000,
+        status=OrderStatus.PAID
+    )
+
+    order_two = Order(
+        product_id=product_two.id,
+        user_id=user.id,
+        quantity=3,
+        total_price=3000,
+        status=OrderStatus.PAID
+    )
+
+    db_session.add_all([order_one, order_two])
+
+    await db_session.commit()
+
+    await db_session.refresh(order_one)
+    await db_session.refresh(order_two)
+
+    response = await client.get('/reports/top')
+
+    assert response.status_code == 200
+
+    assert response.json()[0]['name'] == 'Test Product #1'
+    assert response.json()[0]['units_sold'] == 4
+    assert response.json()[0]['revenue'] == '40000.00'
+
+
+
 
 
 
