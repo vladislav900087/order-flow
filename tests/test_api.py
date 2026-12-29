@@ -469,6 +469,7 @@ async def test_list_top_selling_products(client, db_session):
     assert response.json()[0]['name'] == 'Test Product #1'
     assert response.json()[0]['units_sold'] == 4
     assert response.json()[0]['revenue'] == '40000.00'
+    assert len(response.json()) == 2
 
 
 
