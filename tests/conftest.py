@@ -4,9 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from collections.abc import AsyncGenerator
 from settings import settings
 from app.database import Base
-from httpx import AsyncClient, ASGITransport
+from httpx import AsyncClient, ASGITransport, MockTransport
 from app.main import app
 from app.database import get_db
+from app.clients.payments import PaymentClient
+from app.api.dependencies import get_payment_client
+
+
 
 
 
@@ -42,6 +46,12 @@ async def client(db_session):
             yield client
         finally:
             app.dependency_overrides.clear()
+
+
+
+
+
+
 
 
 
