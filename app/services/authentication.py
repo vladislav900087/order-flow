@@ -3,13 +3,18 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 from settings import settings
 from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
+from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.user import User
 import uuid
 
 
-hasher = PasswordHash.recommended()
+hasher = PasswordHash((
+    Argon2Hasher(),
+    BcryptHasher(),
+))
 
 
 class InvalidCredentialsException(Exception):

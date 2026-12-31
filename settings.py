@@ -5,6 +5,7 @@ class Settings(BaseSettings):
 
     database_url: str
     test_database_url: str
+    payment_simulator_url: str
     secret_key: str
     algorithm: str
     minutes: int

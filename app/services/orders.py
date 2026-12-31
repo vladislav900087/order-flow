@@ -1,9 +1,11 @@
 from app.models.order import Order, OrderStatus
 from app.models.product import Product
+from app.clients.payments import PaymentDeclinedException
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import uuid
+
 
 
 class NotFoundException(Exception):
@@ -15,6 +17,8 @@ class InvalidInputException(Exception):
 class InsufficientProductsException(Exception):
     pass
 
+class OrderAlreadyPaidException(Exception):
+    pass
 
 
 class OrderService:
@@ -80,6 +84,27 @@ class OrderService:
 
 
         return order
+
+    def check_order_status(self, order: Order):
+        if order.status == OrderStatus.PAID:
+            raise OrderAlreadyPaidException('Your order has already been paid')
+
+        return None
+
+    async def change_to_paid(self, result: dict, order: Order) -> dict[str, str]:
+
+        if result.get("status") != "succeeded":
+            raise PaymentDeclinedException('Your payment attempt has been declined. Try again later.')
+
+        order.status = OrderStatus.PAID
+
+        await self.db.commit()
+
+        return {
+            "order_id": str(order.id),
+            "status": "paid"
+        }
+
 
 
 

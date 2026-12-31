@@ -61,8 +61,19 @@ services:
       test_db:
         condition: service_healthy
 
-
-
+  payment_simulator:
+    image: order-flow-api:local
+    pull_policy: never
+    command: ["fastapi", "run", "simulator/main.py", "--port", "8001"]
+    profiles: ["simulate"]
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
 
 
 volumes:
