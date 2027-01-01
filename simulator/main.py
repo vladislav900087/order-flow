@@ -3,6 +3,7 @@ from app.schemas.payment import PaymentCreate
 import uuid
 import asyncio
 from typing import Any
+import httpx
 
 simulator = FastAPI(
     title="Payment simulator",
@@ -22,7 +23,7 @@ async def simulate_payment(body: PaymentCreate, idempotency_key: str = Header(..
     if x_simulate_error is not None:
         if x_simulate_error.lower() == "timeout":
             await asyncio.sleep(10)
-            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Timeout error")
+            raise httpx.TimeoutException("Payment timeout error")
         elif x_simulate_error == "500":
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
