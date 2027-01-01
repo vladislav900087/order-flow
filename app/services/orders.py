@@ -93,6 +93,7 @@ class OrderService:
 
     async def change_to_paid(self, result: dict, order: Order) -> dict[str, str]:
 
+
         if result.get("status") != "succeeded":
             raise PaymentDeclinedException('Your payment attempt has been declined. Try again later.')
 

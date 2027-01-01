@@ -47,6 +47,19 @@ async def client(db_session):
         finally:
             app.dependency_overrides.clear()
 
+@pytest.fixture
+def mock_payment_client():
+    def _setup(handler):
+        transport = MockTransport(handler)
+        client = AsyncClient(transport=transport)
+        payment_client = PaymentClient(client=client)
+        app.dependency_overrides[get_payment_client] = lambda: payment_client
+        return client
+
+    yield _setup
+    app.dependency_overrides.pop(get_payment_client, None)
+
+
 
 
 
